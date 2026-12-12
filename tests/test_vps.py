@@ -32,3 +32,8 @@ def test_chargeable_weight():
 def test_parse_amount():
     assert billing.parse_amount("Rs 1,250") == 1250
     assert billing.parse_amount(" 980 ") == 980
+
+def test_discount_percent():
+    assert billing.discount_percent(20000) == 10
+    assert billing.discount_percent(5000) == 5
+    assert billing.discount_percent(4000) == 0
