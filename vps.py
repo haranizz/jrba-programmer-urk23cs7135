@@ -15,7 +15,6 @@ def load_bookings(path):
 
     with open(path, "r", newline="", encoding="utf-8") as file:
         reader = csv.reader(file)
-
         next(reader, None)
 
         for row in reader:
@@ -32,13 +31,14 @@ def load_bookings(path):
 
                 parcel_id, sender, destination, weight_text, service = row
 
-                try:
-                    weight = float(weight_text)
-                except ValueError:
-                    raise ValueError("Weight must be a number")
+                weight = float(weight_text)
 
                 parcel = make_parcel(
-                    parcel_id, sender, destination, weight, service
+                    parcel_id,
+                    sender,
+                    destination,
+                    weight,
+                    service
                 )
 
                 hub.add(parcel)
@@ -58,12 +58,29 @@ def load_roads(path):
     with open(path, "r", newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
 
-        for row in reader:
-            town_a = row["from"].strip()
-            town_b = row["to"].strip()
-            distance = float(row["km"])
+        required = {"from", "to", "km"}
 
-            roads.append((town_a, town_b, distance))
+        if not reader.fieldnames or not required.issubset(reader.fieldnames):
+            raise ValueError("Invalid roads CSV headers")
+
+        for row in reader:
+            try:
+                town_a = row["from"].strip()
+                town_b = row["to"].strip()
+                distance = float(row["km"])
+
+                if not town_a or not town_b:
+                    raise ValueError("Town names cannot be empty")
+
+                if distance < 0:
+                    raise ValueError("Road distance cannot be negative")
+
+                roads.append((town_a, town_b, distance))
+
+            except (ValueError, AttributeError, TypeError) as error:
+                raise ValueError(
+                    f"Invalid road row {reader.line_num}: {error}"
+                )
 
     return build_graph(roads)
 
@@ -160,18 +177,8 @@ def main(argv=None):
         elif args.command == "route":
             route_command(args.start, args.end, args.roads)
 
-    except FileNotFoundError as error:
-        print(f"Error: file not found: {error.filename}", file=sys.stderr)
-        return 1
-
-    except ValueError as error:
-        message = str(error)
-
-        if message.startswith("Unknown town:"):
-            print(f"Error: {message}", file=sys.stderr)
-        else:
-            print(f"Error: {message}", file=sys.stderr)
-
+    except (FileNotFoundError, ValueError) as error:
+        print(f"Error: {error}", file=sys.stderr)
         return 1
 
     return 0

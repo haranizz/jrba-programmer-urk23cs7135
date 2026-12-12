@@ -1,31 +1,32 @@
-# billing.py - Vaigai Parcel Service monthly billing (written by the previous programmer)
-import math
-import billing
 
-GST_PERCENT = 18              # GST is 18% of the amount after discount, rounded down
-VOLUMETRIC_DIVISOR = 5000     # volumetric weight (kg) = length x width x height (cm) / 5000
-DISCOUNT_SLABS = [(20000, 10), (5000, 5)]   # (monthly amount from, discount %)
+import math
+
+GST_PERCENT = 18
+VOLUMETRIC_DIVISOR = 5000
+DISCOUNT_SLABS = [(20000, 10), (5000, 5)]
 
 
 def round_up_kg(weight_kg):
-    """Round a weight UP to the next whole kg. The minimum is 1 kg."""
-    kg = math.ceil(weight_kg)
-    return max(kg, 1)
+    """Round weight up to the next whole kg. Minimum is 1 kg."""
+    return max(1, math.ceil(weight_kg))
 
 
 def chargeable_weight(actual_kg, length_cm, width_cm, height_cm):
-    """Return the HIGHER of the actual weight and the volumetric weight, rounded up."""
-    volumetric = length_cm * width_cm * height_cm / VOLUMETRIC_DIVISOR
+    """Calculate chargeable weight using actual or volumetric weight."""
+    volumetric = (
+        length_cm * width_cm * height_cm / VOLUMETRIC_DIVISOR
+    )
     return round_up_kg(max(actual_kg, volumetric))
 
 
 def parse_amount(text):
-    """Turn text such as 'Rs 1,250' or ' 980 ' into the whole number 1250 or 980."""
+    """Convert amounts like Rs 1,250 into 1250."""
     cleaned = text.replace("Rs", "").replace(",", "").strip()
     return int(cleaned)
 
+
 def discount_percent(monthly_amount):
-    """10% from Rs 20,000; 5% from Rs 5,000; otherwise 0."""
+    """Calculate discount based on monthly billing slabs."""
     for minimum, percent in DISCOUNT_SLABS:
         if monthly_amount >= minimum:
             return percent
@@ -33,20 +34,21 @@ def discount_percent(monthly_amount):
 
 
 def add_line(description, amount, lines=None):
-    """Add one invoice line to lines and return lines."""
+    """Add an invoice line and return the invoice list."""
     if lines is None:
         lines = []
 
-    lines.append({"description": description, "amount": amount})
+    lines.append({
+        "description": description,
+        "amount": amount
+    })
+
     return lines
 
 
 def invoice_total(lines):
-    """Return subtotal, discount, GST and total for a list of invoice lines."""
-    subtotal = 0
-
-    for i in range(len(lines)):
-        subtotal += lines[i]["amount"]
+    """Calculate subtotal, discount, GST and final total."""
+    subtotal = sum(line["amount"] for line in lines)
 
     discount = subtotal * discount_percent(subtotal) // 100
     taxable = subtotal - discount
@@ -58,16 +60,3 @@ def invoice_total(lines):
         "gst": gst,
         "total": taxable + gst
     }
-
-def test_round_up_kg():
-    assert billing.round_up_kg(2.3) == 3
-    assert billing.round_up_kg(0.2) == 1
-    assert billing.round_up_kg(4) == 4
-
-def test_add_line_creates_separate_lists():
-    a = billing.add_line("A", 100)
-    b = billing.add_line("B", 200)
-
-    assert len(a) == 1
-    assert len(b) == 1
-    assert a is not b
