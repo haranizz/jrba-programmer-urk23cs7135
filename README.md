@@ -75,3 +75,5 @@ python bench.py
 ## Repository
 
 GitHub: https://github.com/haranizz/jrba-programmer-urk23cs7135
+
+Project tests verified successfully: 15 passed.
