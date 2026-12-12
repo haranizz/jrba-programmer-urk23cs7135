@@ -1,5 +1,6 @@
 # billing.py - Vaigai Parcel Service monthly billing (written by the previous programmer)
 import math
+import billing
 
 GST_PERCENT = 18              # GST is 18% of the amount after discount, rounded down
 VOLUMETRIC_DIVISOR = 5000     # volumetric weight (kg) = length x width x height (cm) / 5000
@@ -8,7 +9,7 @@ DISCOUNT_SLABS = [(20000, 10), (5000, 5)]   # (monthly amount from, discount %)
 
 def round_up_kg(weight_kg):
     """Round a weight UP to the next whole kg. The minimum is 1 kg."""
-    kg = int(weight_kg)
+    kg = math.ceil(weight_kg)
     return max(kg, 1)
 
 
@@ -47,3 +48,8 @@ def invoice_total(lines):
     taxable = subtotal - discount
     gst = taxable * GST_PERCENT // 100
     return {"subtotal": subtotal, "discount": discount, "gst": gst, "total": taxable + gst}
+
+def test_round_up_kg():
+    assert billing.round_up_kg(2.3) == 3
+    assert billing.round_up_kg(0.2) == 1
+    assert billing.round_up_kg(4) == 4
