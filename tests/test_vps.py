@@ -37,3 +37,11 @@ def test_discount_percent():
     assert billing.discount_percent(20000) == 10
     assert billing.discount_percent(5000) == 5
     assert billing.discount_percent(4000) == 0
+
+def test_add_line_creates_separate_lists():
+    a = billing.add_line("A", 100)
+    b = billing.add_line("B", 200)
+
+    assert len(a) == 1
+    assert len(b) == 1
+    assert a is not b

@@ -32,8 +32,11 @@ def discount_percent(monthly_amount):
     return 0
 
 
-def add_line(description, amount, lines=[]):
-    """Add one invoice line to lines and return lines. With no lines given, start a new list."""
+def add_line(description, amount, lines=None):
+    """Add one invoice line to lines and return lines."""
+    if lines is None:
+        lines = []
+
     lines.append({"description": description, "amount": amount})
     return lines
 
@@ -52,3 +55,11 @@ def test_round_up_kg():
     assert billing.round_up_kg(2.3) == 3
     assert billing.round_up_kg(0.2) == 1
     assert billing.round_up_kg(4) == 4
+
+def test_add_line_creates_separate_lists():
+    a = billing.add_line("A", 100)
+    b = billing.add_line("B", 200)
+
+    assert len(a) == 1
+    assert len(b) == 1
+    assert a is not b
