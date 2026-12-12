@@ -45,3 +45,16 @@ def test_add_line_creates_separate_lists():
     assert len(a) == 1
     assert len(b) == 1
     assert a is not b
+
+def test_invoice_total_includes_first_line():
+    result = billing.invoice_total([
+        {"description": "A", "amount": 100},
+        {"description": "B", "amount": 200}
+    ])
+
+    assert result == {
+        "subtotal": 300,
+        "discount": 0,
+        "gst": 54,
+        "total": 354
+    }
