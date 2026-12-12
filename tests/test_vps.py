@@ -24,3 +24,7 @@ def test_summary_command(capsys):
     assert "Valid bookings: 11" in capsys.readouterr().out
 
 # ---- my own tests below ----
+
+def test_chargeable_weight():
+    assert billing.chargeable_weight(2, 40, 30, 20) == 5
+    assert billing.chargeable_weight(6, 20, 20, 20) == 6
