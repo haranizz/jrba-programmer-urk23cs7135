@@ -6,6 +6,7 @@ import models
 import vps
 
 
+
 def test_binary_search_finds_item():
     assert algorithms.binary_search([3, 8, 15, 21], 15) == 2
 
@@ -58,3 +59,83 @@ def test_invoice_total_includes_first_line():
         "gst": 54,
         "total": 354
     }
+
+def test_merge_sort_is_stable():
+    items = [("A", 2), ("B", 1), ("C", 2)]
+
+    result = algorithms.merge_sort(
+        items, key=lambda item: item[1]
+    )
+
+    assert result == [("B", 1), ("A", 2), ("C", 2)]
+    assert items == [("A", 2), ("B", 1), ("C", 2)]
+
+def test_find_duplicates():
+    assert algorithms.find_duplicates(
+        ["A", "B", "A", "C", "B"]
+    ) == ["A", "B"]
+
+    assert algorithms.find_duplicates(
+        ["A", "B", "C"]
+    ) == []
+
+def test_top_k_heaviest():
+    parcels = [
+        ("A", 5),
+        ("B", 10),
+        ("C", 7),
+        ("D", 10)
+    ]
+
+    assert algorithms.top_k_heaviest(parcels, 2) == ["B", "D"]
+    assert algorithms.top_k_heaviest(parcels, 0) == []
+    assert algorithms.top_k_heaviest(parcels, 10) == ["B", "D", "C", "A"]
+
+def test_build_graph():
+    roads = [
+        ("Trichy", "Madurai", 120),
+        ("Trichy", "Salem", 90)
+    ]
+
+    graph = algorithms.build_graph(roads)
+
+    assert graph["Trichy"]["Madurai"] == 120
+    assert graph["Madurai"]["Trichy"] == 120
+    assert graph["Trichy"]["Salem"] == 90
+    assert graph["Salem"]["Trichy"] == 90
+
+def test_shortest_route():
+    roads = [
+        ("Trichy", "Salem", 90),
+        ("Salem", "Madurai", 150),
+        ("Trichy", "Madurai", 120),
+        ("Madurai", "Dindigul", 65),
+        ("Ramanathapuram", "Rameswaram", 55)
+    ]
+
+    graph = algorithms.build_graph(roads)
+
+    distance, route = algorithms.shortest_route(
+        graph, "Trichy", "Dindigul"
+    )
+
+    assert distance == 185
+    assert route == ["Trichy", "Madurai", "Dindigul"]
+
+    assert algorithms.shortest_route(
+        graph, "Trichy", "Trichy"
+    ) == (0, ["Trichy"])
+
+    assert algorithms.shortest_route(
+        graph, "Trichy", "Rameswaram"
+    ) == (None, [])
+
+def test_make_parcel_rejects_invalid_weight():
+    with pytest.raises(ValueError):
+        models.make_parcel(
+            "VPS1001",
+            "Sri Ganesh Stores",
+            "Madurai",
+            0,
+            "standard"
+        )
